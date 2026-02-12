@@ -149,6 +149,7 @@ def launch_gui():
             print("See README.md#gui-mode-and-display-setup for detailed platform instructions.")
             if sys.platform.startswith("linux"):
                 print("Or ensure $DISPLAY (or $WAYLAND_DISPLAY) is set and a desktop session is active.")
+                print("If in Docker: See README.md#docker-container for mounts/Xvfb setup.")
             elif sys.platform == "darwin":
                 print("Or ensure you are running in a graphical macOS session.")
             else:

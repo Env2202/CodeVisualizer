@@ -66,6 +66,14 @@ If no arguments are passed, the tool launches a basic GUI (cross-platform via tk
 5. Headless (servers/CI): Install Xvfb `sudo apt-get install -y xvfb` then run `xvfb-run code-visualizer` (or `xvfb-run --auto-servernum code-visualizer`).
 6. Test: `xclock` or `echo $DISPLAY`.
 
+#### Docker Container (common case)
+Docker runs headless/isolated by default (even if host vars are passed). 
+1. Mount X11 socket and env: `docker run -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLAY=$DISPLAY --rm your-image`
+2. For security/permissions: Add `--user $(id -u):$(id -g)` or `xhost +local:docker` on host.
+3. Inside container: Install Xvfb (`apt-get update && apt-get install -y xvfb`) then `xvfb-run code-visualizer`.
+4. Alternative: Use `--privileged -e DISPLAY` or dedicated tools like `x11docker`.
+5. Verify inside container: `apt-get install -y x11-apps && xclock`.
+
 ### Windows
 - GUI should launch automatically in desktop sessions.
 - If issues (rare): Ensure no headless mode; run from File Explorer or `start cmd`.
