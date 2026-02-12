@@ -19,11 +19,11 @@ processing.
 
 ## Installation
 
-Create and activate a virtual environment, then install the package:
+Create and activate a virtual environment, then install the package (Linux/Ubuntu):
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate  # On Windows
+source .venv/bin/activate
 
 pip install -e .
 ```
