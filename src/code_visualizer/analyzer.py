@@ -140,11 +140,18 @@ def launch_gui():
 
         root_win.mainloop()
     except tk.TclError as e:
-        if "no display name" in str(e).lower() or "display" in str(e).lower():
+        err_str = str(e).lower()
+        if "no display name" in err_str or "display" in err_str or "cannot connect" in err_str:
             print("Error: No graphical display available (headless environment).")
+            print("The GUI requires a display server and works on Windows, macOS, and Linux (with X11/Wayland).")
             print("Please run with a project path argument for CLI mode, e.g.:")
             print("  code-visualizer /path/to/project")
-            print("Or ensure $DISPLAY is set and X11 is available.")
+            if sys.platform.startswith("linux"):
+                print("Or ensure $DISPLAY (or $WAYLAND_DISPLAY) is set and a desktop session is active.")
+            elif sys.platform == "darwin":
+                print("Or ensure you are running in a graphical macOS session.")
+            else:
+                print("Or ensure you are running in a graphical desktop session.")
             return
         raise
 
