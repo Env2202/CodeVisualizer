@@ -115,29 +115,38 @@ def launch_gui():
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
-    root_win = tk.Tk()
-    root_win.title("CodeVisualizer")
-    root_win.geometry("600x200")
+    try:
+        root_win = tk.Tk()
+        root_win.title("CodeVisualizer")
+        root_win.geometry("600x200")
 
-    tk.Label(root_win, text="Project Path:").grid(row=0, column=0, padx=10, pady=10, sticky="e")
-    project_entry = tk.Entry(root_win, width=50)
-    project_entry.grid(row=0, column=1, padx=10, pady=10)
-    tk.Button(root_win, text="Browse", command=browse_project).grid(row=0, column=2, padx=10, pady=10)
+        tk.Label(root_win, text="Project Path:").grid(row=0, column=0, padx=10, pady=10, sticky="e")
+        project_entry = tk.Entry(root_win, width=50)
+        project_entry.grid(row=0, column=1, padx=10, pady=10)
+        tk.Button(root_win, text="Browse", command=browse_project).grid(row=0, column=2, padx=10, pady=10)
 
-    tk.Label(root_win, text="Output Folder:").grid(row=1, column=0, padx=10, pady=10, sticky="e")
-    output_entry = tk.Entry(root_win, width=50)
-    output_entry.grid(row=1, column=1, padx=10, pady=10)
-    tk.Button(root_win, text="Browse", command=browse_output).grid(row=1, column=2, padx=10, pady=10)
+        tk.Label(root_win, text="Output Folder:").grid(row=1, column=0, padx=10, pady=10, sticky="e")
+        output_entry = tk.Entry(root_win, width=50)
+        output_entry.grid(row=1, column=1, padx=10, pady=10)
+        tk.Button(root_win, text="Browse", command=browse_output).grid(row=1, column=2, padx=10, pady=10)
 
-    tk.Label(root_win, text="Output Format:").grid(row=2, column=0, padx=10, pady=10, sticky="e")
-    format_var = tk.StringVar(value="html")
-    format_combo = ttk.Combobox(root_win, textvariable=format_var, values=["html", "dot", "json"], state="readonly", width=47)
-    format_combo.grid(row=2, column=1, padx=10, pady=10, sticky="w")
+        tk.Label(root_win, text="Output Format:").grid(row=2, column=0, padx=10, pady=10, sticky="e")
+        format_var = tk.StringVar(value="html")
+        format_combo = ttk.Combobox(root_win, textvariable=format_var, values=["html", "dot", "json"], state="readonly", width=47)
+        format_combo.grid(row=2, column=1, padx=10, pady=10, sticky="w")
 
-    tk.Button(root_win, text="Start Analysis", command=start_analysis, width=20).grid(row=3, column=1, pady=20)
-    tk.Button(root_win, text="Quit", command=root_win.quit, width=10).grid(row=3, column=2, pady=20)
+        tk.Button(root_win, text="Start Analysis", command=start_analysis, width=20).grid(row=3, column=1, pady=20)
+        tk.Button(root_win, text="Quit", command=root_win.quit, width=10).grid(row=3, column=2, pady=20)
 
-    root_win.mainloop()
+        root_win.mainloop()
+    except tk.TclError as e:
+        if "no display name" in str(e).lower() or "display" in str(e).lower():
+            print("Error: No graphical display available (headless environment).")
+            print("Please run with a project path argument for CLI mode, e.g.:")
+            print("  code-visualizer /path/to/project")
+            print("Or ensure $DISPLAY is set and X11 is available.")
+            return
+        raise
 
 
 def _parse_args(argv: Optional[Sequence[str]] = None) -> AnalysisOptions:
