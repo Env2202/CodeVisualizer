@@ -32,11 +32,13 @@ This installs the `code-visualizer` CLI.
 
 ## Usage
 
-Basic invocation:
+Basic invocation (CLI mode requires path argument):
 
 ```bash
 code-visualizer path/to/project
 ```
+
+If no arguments are provided, a basic GUI will launch with fields for project path, output folder, output format dropdown (default: html), and buttons to start analysis or quit.
 
 Options:
 

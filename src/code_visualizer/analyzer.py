@@ -9,6 +9,7 @@ representations.
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Set
@@ -80,6 +81,65 @@ def analyze(options: AnalysisOptions) -> Path:
     return output_path
 
 
+def launch_gui():
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
+
+    def browse_project():
+        path = filedialog.askdirectory(title="Select Project Directory")
+        if path:
+            project_entry.delete(0, tk.END)
+            project_entry.insert(0, path)
+
+    def browse_output():
+        path = filedialog.askdirectory(title="Select Output Directory")
+        if path:
+            output_entry.delete(0, tk.END)
+            output_entry.insert(0, path)
+
+    def start_analysis():
+        project_path = project_entry.get().strip()
+        output_dir_str = output_entry.get().strip()
+        output_format = format_var.get()
+        if not project_path or not output_dir_str:
+            messagebox.showerror("Error", "Please select project path and output directory.")
+            return
+        try:
+            options = AnalysisOptions(
+                root=Path(project_path).resolve(),
+                output_format=output_format,
+                output_dir=Path(output_dir_str).resolve(),
+            )
+            output_path = analyze(options)
+            messagebox.showinfo("Success", f"Analysis complete. Output written to: {output_path}")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    root_win = tk.Tk()
+    root_win.title("CodeVisualizer")
+    root_win.geometry("600x200")
+
+    tk.Label(root_win, text="Project Path:").grid(row=0, column=0, padx=10, pady=10, sticky="e")
+    project_entry = tk.Entry(root_win, width=50)
+    project_entry.grid(row=0, column=1, padx=10, pady=10)
+    tk.Button(root_win, text="Browse", command=browse_project).grid(row=0, column=2, padx=10, pady=10)
+
+    tk.Label(root_win, text="Output Folder:").grid(row=1, column=0, padx=10, pady=10, sticky="e")
+    output_entry = tk.Entry(root_win, width=50)
+    output_entry.grid(row=1, column=1, padx=10, pady=10)
+    tk.Button(root_win, text="Browse", command=browse_output).grid(row=1, column=2, padx=10, pady=10)
+
+    tk.Label(root_win, text="Output Format:").grid(row=2, column=0, padx=10, pady=10, sticky="e")
+    format_var = tk.StringVar(value="html")
+    format_combo = ttk.Combobox(root_win, textvariable=format_var, values=["html", "dot", "json"], state="readonly", width=47)
+    format_combo.grid(row=2, column=1, padx=10, pady=10, sticky="w")
+
+    tk.Button(root_win, text="Start Analysis", command=start_analysis, width=20).grid(row=3, column=1, pady=20)
+    tk.Button(root_win, text="Quit", command=root_win.quit, width=10).grid(row=3, column=2, pady=20)
+
+    root_win.mainloop()
+
+
 def _parse_args(argv: Optional[Sequence[str]] = None) -> AnalysisOptions:
     parser = argparse.ArgumentParser(
         prog="code-visualizer",
@@ -89,7 +149,9 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> AnalysisOptions:
     parser.add_argument(
         "path",
         type=str,
-        help="Path to the root of the codebase to analyze.",
+        nargs="?",
+        default=None,
+        help="Path to the root of the codebase to analyze. If omitted, launches GUI.",
     )
     parser.add_argument(
         "--output-format",
@@ -124,6 +186,9 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> AnalysisOptions:
 
     args = parser.parse_args(argv)
 
+    if args.path is None:
+        parser.error("the following arguments are required: path")
+
     return AnalysisOptions(
         root=Path(args.path).resolve(),
         output_format=args.output_format,
@@ -136,6 +201,11 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> AnalysisOptions:
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
     """Entry point for the ``code-visualizer`` CLI."""
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        launch_gui()
+        return
     options = _parse_args(argv)
     output_path = analyze(options)
     print(f"Analysis complete. Output written to: {output_path}")

@@ -1,0 +1,2 @@
+[console_scripts]
+code-visualizer = code_visualizer.analyzer:main
