@@ -146,6 +146,7 @@ def launch_gui():
             print("The GUI requires a display server and works on Windows, macOS, and Linux (with X11/Wayland).")
             print("Please run with a project path argument for CLI mode, e.g.:")
             print("  code-visualizer /path/to/project")
+            print("See README.md#gui-mode-and-display-setup for detailed platform instructions.")
             if sys.platform.startswith("linux"):
                 print("Or ensure $DISPLAY (or $WAYLAND_DISPLAY) is set and a desktop session is active.")
             elif sys.platform == "darwin":

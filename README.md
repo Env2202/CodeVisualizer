@@ -54,6 +54,30 @@ Example:
 code-visualizer examples/sample_project --output-format html --output-dir out
 ```
 
+## GUI Mode and Display Setup
+
+If no arguments are passed, the tool launches a basic GUI (cross-platform via tkinter). This requires an active graphical display server. See below for platform-specific setup.
+
+### Linux/Ubuntu
+1. Run in a graphical desktop session (e.g., GNOME/KDE, not pure SSH).
+2. Check/set DISPLAY: `echo $DISPLAY` (usually `:0`). If unset: `export DISPLAY=:0` (or your X server value).
+3. For SSH: Use X forwarding `ssh -X user@remote` (requires X server on client).
+4. For Wayland (Ubuntu default): `echo $WAYLAND_DISPLAY` (e.g., `wayland-0`). Fallback to XWayland: `export DISPLAY=:1`.
+5. Headless (servers/CI): Install Xvfb `sudo apt-get install -y xvfb` then run `xvfb-run code-visualizer` (or `xvfb-run --auto-servernum code-visualizer`).
+6. Test: `xclock` or `echo $DISPLAY`.
+
+### Windows
+- GUI should launch automatically in desktop sessions.
+- If issues (rare): Ensure no headless mode; run from File Explorer or `start cmd`.
+- WSL users: Enable WSLg (`wsl --update`) or use Windows X server like VcXsrv, set `export DISPLAY=$(ip route | grep default | awk '{print $3}'):0`.
+
+### macOS
+- GUI launches in graphical sessions (no extra setup usually needed).
+- If issues: Ensure not in SSH/Terminal without Aqua; restart Finder or check System Settings > Displays.
+- Headless: Use XQuartz (install via brew) and `export DISPLAY=:0`.
+
+For persistent issues, run with a path argument to use CLI mode: `code-visualizer /path/to/project`.
+
 ## Development
 
 Run tests with:
